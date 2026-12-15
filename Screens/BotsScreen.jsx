@@ -9,10 +9,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { telegram } from '../lib/api';
 import { useAuth } from '../lib/auth';
-import { formatDateTime, formatInterval } from '../lib/format';
+import { MINUTES_PER_DAY, formatDateTime, formatInterval } from '../lib/format';
 import { BLUE, Glass, GlassBackground, GlassButton, Notice } from '../components/ui';
 
 const AUTO_REFRESH_MS = 30 * 1000;
+const DAYS_OPTION = 'days'; // "Every few days…" chip; the number of days is typed in separately
+const DEFAULT_MAX_INTERVAL_DAYS = 365;
 
 // Mobile version of hafrontend/src/TelegramDashboard.jsx, using the same /api/telegram endpoints.
 export default function BotsScreen() {
@@ -155,6 +157,7 @@ export default function BotsScreen() {
                 <BotFormModal
                     bot={formBot.id ? formBot : null}
                     intervalOptions={options.intervalOptions}
+                    maxIntervalDays={options.maxIntervalDays || DEFAULT_MAX_INTERVAL_DAYS}
                     onClose={() => setFormBot(null)}
                     onSaved={handleSaved}
                     onAuthError={handleAuthError}
@@ -360,14 +363,17 @@ function Toggle({ value, onChange, title, description }) {
     );
 }
 
-function BotFormModal({ bot, intervalOptions, onClose, onSaved, onAuthError }) {
+function BotFormModal({ bot, intervalOptions, maxIntervalDays, onClose, onSaved, onAuthError }) {
     const insets = useSafeAreaInsets();
     const isEdit = Boolean(bot);
+    const savedInterval = bot?.intervalMinutes ?? 180; // ?? so Instant (0) isn't replaced by the default
+    const savedIsDays = savedInterval > MINUTES_PER_DAY && savedInterval % MINUTES_PER_DAY === 0;
     const [form, setForm] = useState({
         name: bot?.name || '',
         token: '',
         channel: bot?.channel || '',
-        intervalMinutes: bot?.intervalMinutes ?? 180, // ?? so Instant (0) isn't replaced by the default
+        intervalMinutes: savedIsDays ? DAYS_OPTION : savedInterval,
+        intervalDays: savedIsDays ? String(savedInterval / MINUTES_PER_DAY) : '2',
         removeForwardCaptions: bot?.removeForwardCaptions ?? true,
         notifyOnQueue: bot?.notifyOnQueue ?? true,
     });
@@ -380,10 +386,19 @@ function BotFormModal({ bot, intervalOptions, onClose, onSaved, onAuthError }) {
     const handleSubmit = async () => {
         if (!isEdit && !form.token.trim()) return setError('Paste your bot token from @BotFather.');
         if (!form.channel.trim()) return setError('Enter your channel.');
+        const { intervalDays, ...fields } = form;
+        let intervalMinutes = Number(form.intervalMinutes);
+        if (form.intervalMinutes === DAYS_OPTION) {
+            const days = Number(intervalDays);
+            if (!Number.isInteger(days) || days < 2 || days > maxIntervalDays) {
+                return setError(`Enter a whole number of days from 2 to ${maxIntervalDays}.`);
+            }
+            intervalMinutes = days * MINUTES_PER_DAY;
+        }
         setError('');
         setSaving(true);
         // On edit, an empty token field means "keep the current token".
-        const payload = { ...form, intervalMinutes: Number(form.intervalMinutes) };
+        const payload = { ...fields, intervalMinutes };
         if (isEdit && !payload.token.trim()) delete payload.token;
         try {
             const data = isEdit
@@ -445,7 +460,7 @@ function BotFormModal({ bot, intervalOptions, onClose, onSaved, onAuthError }) {
                 <Field label="Posting frequency" hint="How long to wait between posts. Albums count as one post.">
                     <View className="flex-row flex-wrap gap-2">
                         {intervalOptions.map((minutes) => {
-                            const selected = Number(form.intervalMinutes) === minutes;
+                            const selected = form.intervalMinutes !== DAYS_OPTION && Number(form.intervalMinutes) === minutes;
                             return (
                                 <Pressable
                                     key={minutes}
@@ -458,8 +473,34 @@ function BotFormModal({ bot, intervalOptions, onClose, onSaved, onAuthError }) {
                                 </Pressable>
                             );
                         })}
+                        <Pressable
+                            onPress={() => set('intervalMinutes')(DAYS_OPTION)}
+                            className={`rounded-full border px-3.5 py-2 ${form.intervalMinutes === DAYS_OPTION ? 'border-blue-600 bg-blue-600' : 'border-white/80 bg-white/60 active:bg-blue-500/15'}`}
+                        >
+                            <Text className={`text-sm ${form.intervalMinutes === DAYS_OPTION ? 'font-semibold text-white' : 'text-slate-700'}`}>
+                                Every few days…
+                            </Text>
+                        </Pressable>
                     </View>
                 </Field>
+
+                {form.intervalMinutes === DAYS_OPTION && (
+                    <Field label="Number of days" hint={`Post once every this many days (2 to ${maxIntervalDays}).`}>
+                        <View className="flex-row items-center gap-3">
+                            <Text className="text-sm text-slate-600">Every</Text>
+                            <TextInput
+                                className={`${INPUT} w-24 text-center`}
+                                value={form.intervalDays}
+                                onChangeText={(text) => set('intervalDays')(text.replace(/[^0-9]/g, ''))}
+                                keyboardType="number-pad"
+                                maxLength={3}
+                                placeholder="2"
+                                placeholderTextColor="#94a3b8"
+                            />
+                            <Text className="text-sm text-slate-600">days</Text>
+                        </View>
+                    </Field>
+                )}
 
                 {Number(form.intervalMinutes) === 0 && (
                     <Notice tone="blue">

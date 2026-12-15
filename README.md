@@ -14,7 +14,7 @@ The app is built with Expo and React Native and runs on Android and iOS. It talk
 
 - **Account**: sign up, log in, log out, change password, and delete account (email and password).
 - **Bots tab**: create, edit, pause, resume and delete Telegram bots. Each bot card shows its channel, interval and queue counts, and the list refreshes automatically every 30 seconds.
-- **Bot settings**: bot token from @BotFather, target channel (`@username` or `t.me` link), posting frequency (from Instant up to once a day), optional name, an option to strip captions from forwarded media, and an option to have the bot confirm each queued post.
+- **Bot settings**: bot token from @BotFather, target channel (`@username` or `t.me` link), posting frequency (from Instant up to once a day, or every N days from 2 to 365), optional name, an option to strip captions from forwarded media, and an option to have the bot confirm each queued post.
 - **Queue viewer**: see posts that are waiting, published or failed. You can retry a failed post, remove a single post, or clear the whole queue.
 - **Guide tab**: setup steps, the post types that are supported, the publishing rules, and an FAQ.
 - **Profile tab**: account details, totals across all bots (bots, waiting, published), and the app version.

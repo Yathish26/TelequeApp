@@ -10,7 +10,7 @@ import { BLUE, Glass, GlassBackground, GlassButton, TelegramLogo } from '../comp
 // Content mirrors hafrontend/src/TelegramBots.jsx — keep in sync if the bot changes.
 const features = [
     { title: 'Bulk Post Upload', description: 'Send or forward dozens or hundreds of posts to your bot at once instead of publishing them manually.' },
-    { title: 'Custom Posting Frequency', description: 'Publish instantly as you send them, every 30 seconds, every few minutes, hourly or once a day.' },
+    { title: 'Custom Posting Frequency', description: 'Publish instantly as you send them, every 30 seconds, every few minutes, hourly, once a day, or every few days.' },
     { title: 'Simple Telegram Setup', description: 'Connect your Telegram bot and channel in just a few steps.' },
     { title: 'Automatic Publishing', description: 'Once your queue is running, your posts are published automatically.' },
 ];
