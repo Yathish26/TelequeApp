@@ -15,7 +15,7 @@ The app is built with Expo and React Native and runs on Android and iOS. It talk
 - **Account**: sign up, log in, log out, change password, and delete account (email and password).
 - **Bots tab**: create, edit, pause, resume and delete Telegram bots. Each bot card shows its channel, interval and queue counts, and the list refreshes automatically every 30 seconds.
 - **Bot settings**: bot token from @BotFather, target channel (`@username` or `t.me` link), posting frequency (from Instant up to once a day, or every N days from 2 to 365), optional name, an option to strip captions from forwarded media, and an option to have the bot confirm each queued post.
-- **Queue viewer**: see posts that are waiting, published or failed. You can retry a failed post, remove a single post, or clear the whole queue.
+- **Queue viewer**: see posts that are waiting or failed (published posts aren't kept). You can edit a post's text or caption, retry a failed post, remove a single post, or clear the whole queue.
 - **Guide tab**: setup steps, the post types that are supported, the publishing rules, and an FAQ.
 - **Profile tab**: account details, totals across all bots (bots, waiting, published), and the app version.
 - **Native UI**: the native bottom tab bar (Liquid Glass on iOS 26+ with SF Symbols, Material 3 on Android with Ionicons) and glass-effect surfaces where the device supports them.
@@ -155,7 +155,7 @@ All requests go to `API_URL` with a JSON body and an `Authorization: Bearer <tok
 | POST | `/bots` | Create bot |
 | PATCH | `/bots/:id` | Edit, pause or resume bot |
 | DELETE | `/bots/:id` | Delete bot |
-| GET | `/bots/:id/queue?status=pending\|sent\|failed` | List queue items |
+| GET | `/bots/:id/queue?status=pending\|failed` | List queue items |
 | DELETE | `/bots/:id/queue` | Clear waiting posts |
 | DELETE | `/bots/:id/queue/:itemId` | Remove one post |
 | POST | `/bots/:id/queue/:itemId/retry` | Retry a failed post |

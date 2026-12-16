@@ -25,6 +25,9 @@ export function Glass({ tint, interactive = false, className = '', style, childr
     return (
         <GlassView
             glassEffectStyle="regular"
+            // Always light, like the rest of the app. app.json's "userInterfaceStyle": "light" does
+            // this in our own builds, but Expo Go follows the phone's dark mode and the glass turns dark.
+            colorScheme="light"
             tintColor={tint}
             isInteractive={interactive}
             className={`${liquidGlass || tint ? '' : 'border border-white/80 bg-white/75'} ${className}`}

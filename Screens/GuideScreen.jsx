@@ -74,7 +74,7 @@ const steps = [
         title: 'Sit back and manage your queue',
         points: [
             'Send /status to your bot to see how many posts are waiting.',
-            'Open View queue to see what is waiting, published or failed.',
+            'Open View queue to see what is waiting or failed.',
             'Remove, retry, pause or resume whenever you want.',
         ],
     },

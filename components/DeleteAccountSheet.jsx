@@ -13,7 +13,7 @@ const RED = '#dc2626';
 const WHAT_GETS_DELETED = [
     'Your account and profile',
     'All your bots and their connected channels',
-    'Every waiting, published and failed post in your queues',
+    'Every waiting and failed post in your queues',
 ];
 
 // Slide-up sheet that confirms with the account password, then calls DELETE /api/auth/user.

@@ -17,7 +17,7 @@ const initialsOf = (name = '') =>
 export default function ProfileScreen({ navigation }) {
     const insets = useSafeAreaInsets();
     const { user, signOut, refreshUser, handleAuthError } = useAuth();
-    const [totals, setTotals] = useState({ bots: 0, pending: 0, sent: 0 });
+    const [totals, setTotals] = useState({ bots: 0, pending: 0, published: 0 });
     const [refreshing, setRefreshing] = useState(false);
     const [changingPassword, setChangingPassword] = useState(false);
     const [deletingAccount, setDeletingAccount] = useState(false);
@@ -29,7 +29,7 @@ export default function ProfileScreen({ navigation }) {
             setTotals({
                 bots: bots.length,
                 pending: bots.reduce((sum, b) => sum + b.counts.pending, 0),
-                sent: bots.reduce((sum, b) => sum + b.counts.sent, 0),
+                published: bots.reduce((sum, b) => sum + (b.counts.published || 0), 0),
             });
         } catch (err) {
             handleAuthError(err);
@@ -54,7 +54,7 @@ export default function ProfileScreen({ navigation }) {
     const stats = [
         { label: 'Bots', value: totals.bots },
         { label: 'Waiting', value: totals.pending },
-        { label: 'Published', value: totals.sent },
+        { label: 'Published', value: totals.published },
     ];
 
     const links = [

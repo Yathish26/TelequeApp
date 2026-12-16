@@ -9,7 +9,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { telegram } from '../lib/api';
 import { useAuth } from '../lib/auth';
-import { MINUTES_PER_DAY, formatDateTime, formatInterval } from '../lib/format';
+import { MINUTES_PER_DAY, formatDateTime, formatInterval, postTimeLabel } from '../lib/format';
 import { BLUE, Glass, GlassBackground, GlassButton, Notice } from '../components/ui';
 
 const AUTO_REFRESH_MS = 30 * 1000;
@@ -264,7 +264,7 @@ function BotCard({ bot, onEdit, onTogglePause, onQueue, onDelete }) {
 
                 <View className="mt-4 flex-row flex-wrap justify-between gap-y-2">
                     <Stat label="Waiting" value={bot.counts.pending} />
-                    <Stat label="Published" value={bot.counts.sent} />
+                    <Stat label="Published" value={bot.counts.published || 0} />
                     <Stat label="Failed" value={bot.counts.failed} highlight={bot.counts.failed > 0} />
                     <Stat label="Next post" value={nextPost} small />
                 </View>
@@ -548,10 +548,13 @@ function BotFormModal({ bot, intervalOptions, maxIntervalDays, onClose, onSaved,
 
 const MEDIA_ICONS = { photo: 'image-outline', video: 'videocam-outline', document: 'document-text-outline' };
 
+const albumCaption = (item) => item.media.find((piece) => piece.caption)?.caption || null;
+
 function describeItem(item) {
     if (item.kind === 'text') return { icon: 'text', label: 'Text', preview: item.text };
     const [first] = item.media;
-    if (item.media.length > 1) return { icon: 'images-outline', label: `Album · ${item.media.length} items`, preview: first.caption };
+    // An album's caption can sit on any of its items.
+    if (item.media.length > 1) return { icon: 'images-outline', label: `Album · ${item.media.length} items`, preview: albumCaption(item) };
     const labels = { photo: 'Photo', video: 'Video', document: 'File' };
     return { icon: MEDIA_ICONS[first.type], label: labels[first.type], preview: first.caption };
 }
@@ -587,6 +590,31 @@ function QueueModal({ bot, onClose, onAuthError }) {
         }
     };
 
+    // Caption being edited: { id, kind, text }, or null.
+    const [editing, setEditing] = useState(null);
+    const [saving, setSaving] = useState(false);
+
+    useEffect(() => { setEditing(null); }, [status]);
+
+    const startEdit = (item) => {
+        const text = item.kind === 'text' ? item.text : albumCaption(item);
+        setEditing({ id: item.id, kind: item.kind, text: text || '' });
+    };
+
+    const saveEdit = async () => {
+        setSaving(true);
+        try {
+            const { item } = await telegram('patch', `/bots/${bot.id}/queue/${editing.id}`, { text: editing.text });
+            setItems((current) => current.map((it) => (it.id === item.id ? item : it)));
+            setEditing(null);
+            setError('');
+        } catch (err) {
+            if (!onAuthError(err)) setError(err.message);
+        } finally {
+            setSaving(false);
+        }
+    };
+
     const confirmClear = () => {
         Alert.alert('Clear queue?', `Remove all ${items.length} waiting posts?`, [
             { text: 'Cancel', style: 'cancel' },
@@ -594,7 +622,7 @@ function QueueModal({ bot, onClose, onAuthError }) {
         ]);
     };
 
-    const tabs = [['pending', 'Waiting'], ['sent', 'Published'], ['failed', 'Failed']];
+    const tabs = [['pending', 'Waiting'], ['failed', 'Failed']];
 
     return (
         <Sheet title={`${bot.name} · Queue`} onClose={onClose}>
@@ -617,7 +645,7 @@ function QueueModal({ bot, onClose, onAuthError }) {
                 )}
             </View>
 
-            <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} contentContainerClassName="px-5 pt-4">
+            <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} contentContainerClassName="px-5 pt-4" keyboardShouldPersistTaps="handled">
                 {error ? <View className="mb-4"><Notice>{error}</Notice></View> : null}
 
                 {loading ? (
@@ -633,7 +661,7 @@ function QueueModal({ bot, onClose, onAuthError }) {
                                 </Pressable>
                             </>
                         ) : (
-                            <Text className="text-sm text-slate-500">{status === 'sent' ? 'No published posts yet.' : 'No failed posts. 🎉'}</Text>
+                            <Text className="text-sm text-slate-500">No failed posts. 🎉</Text>
                         )}
                     </View>
                 ) : (
@@ -648,12 +676,48 @@ function QueueModal({ bot, onClose, onAuthError }) {
                                     </View>
                                     <View className="flex-1">
                                         <Text className="text-sm font-semibold text-slate-900">{label}</Text>
-                                        {preview
+                                        {editing?.id === item.id ? (
+                                            <View className="mt-1.5">
+                                                <TextInput
+                                                    className="min-h-24 rounded-xl border border-white/80 bg-white/60 px-3 py-2 text-[16px] text-slate-900"
+                                                    value={editing.text}
+                                                    onChangeText={(text) => setEditing({ ...editing, text })}
+                                                    multiline
+                                                    textAlignVertical="top"
+                                                    autoFocus
+                                                    maxLength={editing.kind === 'text' ? 4096 : 1024}
+                                                    placeholder={editing.kind === 'text' ? 'Post text' : 'Caption (leave empty for none)'}
+                                                    placeholderTextColor="#94a3b8"
+                                                />
+                                                <Text className="mt-1 text-xs text-slate-400">
+                                                    {editing.text.length}/{editing.kind === 'text' ? 4096 : 1024} · Bold, links and other formatting are removed when you save a change.
+                                                </Text>
+                                                <View className="mt-2 flex-row justify-end gap-2">
+                                                    <Pressable onPress={() => setEditing(null)} disabled={saving} className="rounded-full px-3 py-1.5 active:bg-slate-100">
+                                                        <Text className="text-sm font-medium text-slate-600">Cancel</Text>
+                                                    </Pressable>
+                                                    <Pressable
+                                                        onPress={saveEdit}
+                                                        disabled={saving || (editing.kind === 'text' && !editing.text.trim())}
+                                                        className={`flex-row items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1.5 ${saving || (editing.kind === 'text' && !editing.text.trim()) ? 'opacity-60' : ''}`}
+                                                    >
+                                                        {saving && <ActivityIndicator size="small" color="#fff" />}
+                                                        <Text className="text-sm font-medium text-white">Save</Text>
+                                                    </Pressable>
+                                                </View>
+                                            </View>
+                                        ) : preview
                                             ? <Text className="text-sm text-slate-600" numberOfLines={1}>{preview}</Text>
                                             : <Text className="text-sm italic text-slate-400">No caption</Text>}
                                         <Text className="mt-0.5 text-xs text-slate-400">
-                                            {status === 'sent' && item.sentAt ? `Published ${formatDateTime(item.sentAt)}` : `Added ${formatDateTime(item.createdAt)}`}
+                                            Added {formatDateTime(item.createdAt)}
                                         </Text>
+                                        {status === 'pending' && (
+                                            <View className="mt-0.5 flex-row items-center gap-1">
+                                                <Ionicons name="time-outline" size={12} color={BLUE} />
+                                                <Text className="text-xs font-medium text-blue-600">{postTimeLabel(bot, index)}</Text>
+                                            </View>
+                                        )}
                                         {item.lastError && <Text className="mt-1 text-xs text-red-600">{item.lastError}</Text>}
                                     </View>
                                     <View className="flex-row">
@@ -662,12 +726,14 @@ function QueueModal({ bot, onClose, onAuthError }) {
                                                 <Ionicons name="refresh" size={18} color={BLUE} />
                                             </Pressable>
                                         )}
-                                        {status !== 'sent' && (
-                                            <Pressable onPress={() => run('delete', `/bots/${bot.id}/queue/${item.id}`)} className="rounded-full p-2 active:bg-red-50" accessibilityLabel="Remove">
-                                                <Ionicons name="trash-outline" size={18} color="#dc2626" />
+                                        {editing?.id !== item.id && (
+                                            <Pressable onPress={() => startEdit(item)} className="rounded-full p-2 active:bg-blue-50" accessibilityLabel="Edit caption">
+                                                <Ionicons name="pencil" size={18} color={BLUE} />
                                             </Pressable>
                                         )}
-                                        {status === 'sent' && <Ionicons name="checkmark" size={18} color="#16a34a" style={{ margin: 8 }} />}
+                                        <Pressable onPress={() => run('delete', `/bots/${bot.id}/queue/${item.id}`)} className="rounded-full p-2 active:bg-red-50" accessibilityLabel="Remove">
+                                            <Ionicons name="trash-outline" size={18} color="#dc2626" />
+                                        </Pressable>
                                     </View>
                                 </View>
                             );
