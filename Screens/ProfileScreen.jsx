@@ -82,7 +82,7 @@ export default function ProfileScreen({ navigation }) {
                             <Text className="text-3xl font-bold text-white">{initialsOf(user?.name)}</Text>
                         </View>
                     )}
-                    <Text className="text-xl font-semibold text-slate-900">{user?.name || 'TeleQueue user'}</Text>
+                    <Text className="text-xl font-semibold text-slate-900">{user?.name || 'TeleQue user'}</Text>
                     <View className="mt-1 flex-row items-center gap-1.5">
                         <Ionicons name="mail-outline" size={14} color="#475569" />
                         <Text className="text-slate-600">{user?.email}</Text>

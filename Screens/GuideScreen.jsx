@@ -68,7 +68,7 @@ const steps = [
             'Send or forward text, photos, videos, files or albums.',
             'Your bot replies ✅ to confirm each post joins the queue.',
         ],
-        tip: 'Send as many posts as you like in one go. TeleQueue spaces them out for you.',
+        tip: 'Send as many posts as you like in one go. TeleQue spaces them out for you.',
     },
     {
         title: 'Sit back and manage your queue',
@@ -85,7 +85,7 @@ const faqs = [
     { question: 'Where do I send my posts?', answer: 'Open a private chat with your own bot in Telegram (tap "Send posts" on your bot) and send or forward your posts there. The bot publishes them to your channel for you.' },
     { question: 'How do I know my post was added?', answer: 'Your bot replies with ✅ and the number of posts waiting. You can also send /status to the bot or open "View queue".' },
     { question: 'Can I schedule hundreds of posts?', answer: 'Yes. Add as many posts as you like to your publishing queue.' },
-    { question: 'Is TeleQueue free?', answer: 'Yes. TeleQueue is completely free to use. No plans or payment required.' },
+    { question: 'Is TeleQue free?', answer: 'Yes. TeleQue is completely free to use. No plans or payment required.' },
     { question: 'Is there a limit on how fast posts go out?', answer: 'Telegram limits every bot to about 20 posts a minute in a channel. On Instant, extra posts wait in your queue and are published automatically. They are not lost.' },
     { question: 'Can I pause my queue?', answer: 'Yes. You can pause and resume your publishing schedule whenever you want.' },
     { question: 'How are albums published?', answer: 'Send your photos or videos together as one album. They are published together as a single post, using one slot in your schedule.' },
@@ -94,7 +94,7 @@ const faqs = [
 
 const queuePreview = ['Post 01', 'Post 02', 'Post 03', 'Post 04'];
 
-// How TeleQueue works: setup steps, what you can post and the FAQ.
+// How TeleQue works: setup steps, what you can post and the FAQ.
 export default function GuideScreen({ navigation }) {
     const insets = useSafeAreaInsets();
     const [botCount, setBotCount] = useState(0);
@@ -123,7 +123,7 @@ export default function GuideScreen({ navigation }) {
                 </View>
                 <Text className="mb-2 text-3xl font-bold text-slate-900">Schedule Your Telegram Posts Automatically</Text>
                 <Text className="mb-6 text-base text-slate-600">
-                    Upload your posts once, choose how often they should be published, and let TeleQueue handle the rest.
+                    Upload your posts once, choose how often they should be published, and let TeleQue handle the rest.
                 </Text>
 
                 <Glass tint={BLUE} className="mb-8 rounded-3xl p-5">
@@ -212,7 +212,7 @@ export default function GuideScreen({ navigation }) {
                     <Text className="mb-3 font-semibold text-slate-900">To your bot in a private chat, not to your channel.</Text>
                     <View className="gap-2">
                         <FlowStep logo>You send posts to <Text className="font-bold">@your_bot</Text></FlowStep>
-                        <FlowStep>TeleQueue keeps them <Text className="font-bold">in order</Text></FlowStep>
+                        <FlowStep>TeleQue keeps them <Text className="font-bold">in order</Text></FlowStep>
                         <FlowStep logo>Bot posts them to <Text className="font-bold">@yourchannel</Text></FlowStep>
                     </View>
                 </Glass>
@@ -264,7 +264,7 @@ export default function GuideScreen({ navigation }) {
                 <Glass tint={BLUE} className="items-center rounded-3xl p-6">
                     <View className="rounded-full bg-white p-0.5"><TelegramLogo size={48} /></View>
                     <Text className="mt-4 text-center text-xl font-bold text-white">Ready to automate your Telegram channel?</Text>
-                    <Text className="mt-1 text-center text-blue-100">TeleQueue is completely free. No plans, no hidden fees.</Text>
+                    <Text className="mt-1 text-center text-blue-100">TeleQue is completely free. No plans, no hidden fees.</Text>
                     <GlassButton onPress={goToBots} tint="#ffffff" className="mt-5 rounded-full px-6 py-3">
                         <Text className="font-semibold text-blue-600">{botCount > 0 ? `Go to ${ctaLabel}` : 'Create Your Bot for Free'}</Text>
                     </GlassButton>

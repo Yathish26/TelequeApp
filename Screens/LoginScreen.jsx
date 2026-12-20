@@ -49,7 +49,7 @@ export default function LoginScreen({ onShowSignup }) {
                     <Glass className="mb-5 h-24 w-24 items-center justify-center rounded-full">
                         <TelequeLogo size={84} />
                     </Glass>
-                    <Text className="text-3xl font-bold text-slate-900">TeleQueue</Text>
+                    <Text className="text-3xl font-bold text-slate-900">TeleQue</Text>
                     <Text className="mt-1.5 text-center text-[15px] text-slate-600">
                         Schedule posts to your Telegram channel automatically.
                     </Text>

@@ -6,7 +6,7 @@
 
 <p align="center">Schedule and auto-publish posts to your Telegram channels.</p>
 
-Teleque is the mobile app for **TeleQueue**, the Hire Arrive service that schedules posts to Telegram channels. You connect your own Telegram bot and channel, send or forward posts to the bot in bulk, and TeleQueue publishes them to the channel one at a time at the interval you pick.
+TeleQue is the mobile app for the Hire Arrive service that schedules posts to Telegram channels. You connect your own Telegram bot and channel, send or forward posts to the bot in bulk, and TeleQue publishes them to the channel one at a time at the interval you pick.
 
 The app is built with Expo and React Native and runs on Android and iOS. It talks to the Hire Arrive backend (`habackend`) and mirrors the Telegram dashboard in the web frontend (`hafrontend`).
 
@@ -146,7 +146,7 @@ All requests go to `API_URL` with a JSON body and an `Authorization: Bearer <tok
 | PUT | `/password` | Change password |
 | DELETE | `/user` | Delete account (requires password) |
 
-**TeleQueue** (`/api/telegram`, defined in `habackend/telegram/routes/telegram.routes.js`)
+**TeleQue** (`/api/telegram`, defined in `habackend/telegram/routes/telegram.routes.js`)
 
 | Method | Path | Used for |
 | --- | --- | --- |

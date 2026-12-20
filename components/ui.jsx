@@ -82,7 +82,7 @@ export function TelequeLogo({ size = 24 }) {
             source={require('../assets/icon.png')}
             style={{ width: size, height: size, borderRadius: size / 2 }}
             resizeMode="cover"
-            accessibilityLabel="TeleQueue logo"
+            accessibilityLabel="TeleQue logo"
         />
     );
 }
